@@ -8,7 +8,7 @@ A legjobb oldalaink bevált, stílustól független részei egy helyen, plusz eg
 1. GitHubon: **Use this template → Create a new repository** (a repó beállításaiban egyszer be kell pipálni: *Template repository*).
 2. `oldal.json` kitöltése: név, cím, telefon, nyelvek, nyitvatartás, intro szövege, üzemeltető adatai, funkciók.
 3. `python3 eszkozok/beallit.py` → megírja a `site/js/oldal.js`, `site/js/kit.js` és `site/jogi.html` fájlt.
-4. `npm install` → `npm test` (Playwright + Lighthouse). Zöld = mehet.
+4. `npm install` → `npm test` (Playwright + AI-jel szűrő + Lighthouse). Zöld = mehet.
 5. Netlify: új projekt a repóból, publish könyvtár `site` (a `netlify.toml` ezt már tudja). Köztes commitokba `[skip netlify]`.
 
 ## Mi van benne
@@ -70,6 +70,15 @@ Régi oldalba is átvihető: a modul fájlja + a hozzá tartozó rész a `css/ki
 - `python3 eszkozok/elesites.py pelda.hu`: canonical, og:url, noindex le, robots.txt, sitemap.xml. Megáll, ha hiányzik üzemeltetői adat
   (`--jogi-kesobb`: élesít, de a jogi oldal noindex marad).
 
+## AI-jel szűrő (`npm run ai-szuro`)
+
+Azt nézi, amiről egy profi ránézésre vagy a forráskódból megmondja, hogy AI csinálta az oldalt. Három rész:
+1. **Impeccable** (`npx impeccable detect`, 60+ szabály, MIT) a site/ fájljain: a „slop” kategória buktat, a többi figyelmeztet.
+2. **Saját ellenőrzés a betöltött oldalon** (gép 1440 px + telefon 375 px, minden nyelven): AI-sablonbetűk (Inter, Space Grotesk, Instrument Serif, Fraunces, Syne, Bodoni, DM Mono…), be nem töltött betű, kiemelt szó a címben, apró nagybetűs címkék és kicker, „→” a gombokban, gondolatjel, emoji, csillagsor, Minden Szó Nagybetűs, színes ragyogás, színes szegélycsík, üvegkártya, elmosott gömb, színátmenetes szöveg, lila gomb, gyenge cím-hierarchia. Figyelmeztet: „A · B · C” sor, „...”, 01/02/03, egyforma lekerekítés, pulzáló pötty, text-wrap hiánya.
+3. **Forráskód**: szakaszt megnevező kommentek (`<!-- Hero Section -->`), console.log, generátor-nyomok, `transition: all`, emoji kommentben.
+
+Ha valami tudatos döntés (pl. a hely táblája csupa nagybetűs), írd be indoklással: `oldal.json` → `"ai_kivetel": {"nagybetus-cimkek": "a bár cégtáblája is így van"}`. A háttér és a szabályok: `ai-mentes-weboldal-kutatas.md` (projektfájlok, szabalyok/).
+
 ## Minőségkapu (GitHub Action: `minosegkapu`)
 
 Minden pushnál lefut, és pirosra vált, ha:
@@ -88,7 +97,7 @@ Minden pushnál lefut, és pirosra vált, ha:
 - Lighthouse mobilon (3 futás középértéke) teljesítmény, akadálymentesség, bevált gyakorlatok vagy SEO 90 alatt
   (noindexes demón a SEO csak figyelmeztet).
 
-Helyben: `npm run kapu`, `npm run lighthouse`, mind: `npm test`. Gyorsabban: `KAPU_SZELESSEG=375,1280 npm run kapu`.
+Helyben: `npm run kapu`, `npm run ai-szuro`, `npm run lighthouse`, mind: `npm test`. Gyorsabban: `KAPU_SZELESSEG=375,1280 npm run kapu`.
 Eredmény: `teszt/eredmeny/` (a GitHubon letölthető artifact).
 
 Tipp: GitHub → Settings → Branches → a `main` védelme, *Require status checks: minosegkapu*. Így a main (és vele a Netlify) csak zöld kódot kap.

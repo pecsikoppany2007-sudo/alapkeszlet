@@ -1,3 +1,4 @@
+h1,h2,h3,blockquote{text-wrap:balance}p,li{text-wrap:pretty}
 /* Alapkészlet CSS: csak a közös, stílustól független rész. Az oldal saját kinézete a style.css-be megy.
    Színek és betűk itt csak változók; minden oldal felülírja őket a saját hangulatához. */
 :root{

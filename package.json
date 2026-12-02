@@ -9,13 +9,15 @@
     "kapu": "node teszt/kapu.mjs",
     "lighthouse": "node teszt/lighthouse.mjs",
     "menu-tablazatbol": "node eszkozok/menu-tablazatbol.mjs",
-    "test": "node teszt/kapu.mjs && node teszt/lighthouse.mjs",
+    "test": "node teszt/kapu.mjs && node teszt/ai-szuro.mjs && node teszt/lighthouse.mjs",
     "betu": "node eszkozok/betu.mjs",
-    "kepek": "python3 eszkozok/kepek.py"
+    "kepek": "python3 eszkozok/kepek.py",
+    "ai-szuro": "node teszt/ai-szuro.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.0",
     "chrome-launcher": "1.2.2",
+    "impeccable": "^4.13.0",
     "lighthouse": "13.5.0",
     "playwright": "1.63.0"
   }

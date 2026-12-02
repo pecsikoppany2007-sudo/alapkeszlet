@@ -29,6 +29,9 @@ jobs:
           git diff --quiet -- site || { echo "::error::A beallit.py változást csinált: futtasd le helyben, és commitold az eredményt."; git diff --stat -- site; exit 1; }
       - name: Playwright (konzolhiba, 320–1920 px, minden nyelv, intro, réteg, alt, fordítás)
         run: npm run kapu
+      - name: AI-jel szűrő (Impeccable + saját: betűk, kiemelt szó, címkék, nyilak, ragyogás, forráskód)
+        if: always()
+        run: npm run ai-szuro
       - name: Lighthouse mobil ≥ 90
         if: always()
         run: npm run lighthouse
