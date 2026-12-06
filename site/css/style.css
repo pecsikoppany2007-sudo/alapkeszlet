@@ -22,4 +22,4 @@
 .szakasz{padding:clamp(120px,18vh,200px) clamp(16px,6vw,96px) 64px;max-width:1100px}
 .szakasz h2{margin:0 0 1em;font:400 clamp(2rem,5vw,3.4rem)/1.1 var(--betu-cim)}
 .labresz{padding:48px clamp(16px,6vw,96px);color:var(--halvany);font-size:.9rem;border-top:1px solid rgba(255,255,255,.08)}
-.labresz a{padding:10px 0;display:inline-block}
+.labresz a{padding:10px 0;display:inline-block;margin-right:1.4em}
