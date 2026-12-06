@@ -130,6 +130,39 @@ async function scanPage(browser, url, file, lang, w) {
     const h1 = [...document.querySelectorAll('h1')].find(vis), para = [...document.querySelectorAll('main p')].find(vis);
     out.hier = h1 && para ? fs(h1) / fs(para) : 9;
     out.balance = [...document.querySelectorAll('h1,h2')].filter(h => vis(h) && !/balance|pretty/.test(getComputedStyle(h).textWrap || getComputedStyle(h).textWrapStyle || '')).length;
+
+    // --- szerkezet és szín (2026-12-06) ---
+    const rgb = c => { const m = (c || '').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); return m && (m[4] === undefined || +m[4] > .5) ? [+m[1], +m[2], +m[3]] : null; };
+    const near = (a, hex, d) => { if (!a) return false; const b = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < d; };
+    const bgOf = e => { for (let x = e; x; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if (c) return c; } return [255, 255, 255]; };
+    const pageBg = bgOf(document.querySelector('main') || document.body);
+    const accents = []; for (const e of document.querySelectorAll('a,button,h1,h2,h3,.btn,[class*=gomb]')) { if (!vis(e)) continue; const s = getComputedStyle(e); for (const c of [s.backgroundColor, s.color, s.borderTopColor]) { const v = rgb(c); const t = sat(c); if (v && t && t.s > .35 && t.l > .15 && t.l < .85) accents.push({ v, t }); } }
+    const bigBgs = [pageBg, ...all.filter(e => { const b = e.getBoundingClientRect(); return vis(e) && b.width > innerWidth * .6 && b.height > 250; }).map(e => rgb(getComputedStyle(e).backgroundColor)).filter(Boolean)];
+    out.claudeLook = bigBgs.some(bg => ['#F4F1EA', '#FAF9F5', '#F5F0E8', '#F3EEE3', '#FAF7F2'].some(h => near(bg, h, 14))) && accents.some(a => ['#D97757', '#C96442', '#CC785C', '#DA7756', '#C15F3C'].some(h => near(a.v, h, 40)));
+    const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+    out.acid = lum(pageBg) < .09 && accents.some(a => a.t.s > .75 && a.t.l > .4 && ((a.t.h >= 65 && a.t.h <= 150) || (a.t.h >= 170 && a.t.h <= 195)));
+    out.mono = textEls.filter(e => { const s = getComputedStyle(e); return /mono|courier|code/i.test(s.fontFamily.split(',')[0]) && parseFloat(s.fontSize) < 15 && txt(e).length < 60; }).map(e => txt(e).slice(0, 25));
+    out.cards = 0;
+    for (const par of document.querySelectorAll('body *')) { const k = [...par.children].filter(vis); if (k.length < 3 || k.length > 6) continue;
+      const b0 = k[0].getBoundingClientRect(); if (b0.width < 140) continue;
+      const same = k.every(x => { const b = x.getBoundingClientRect(); return Math.abs(b.width - b0.width) < 3 && Math.abs(b.height - b0.height) < 6; });
+      const icony = k.every(x => x.querySelector('h2,h3,h4') && x.querySelector('p') && [...x.querySelectorAll('svg,img,i')].some(i => { const b = i.getBoundingClientRect(); return b.width > 0 && b.width <= 72 && b.height <= 72; }));
+      if (same && icony) out.cards++; }
+    const boxy = e => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width > 100 && b.height > 40 && parseFloat(s.borderTopLeftRadius) > 0 && (parseFloat(s.borderTopWidth) > 0 || rgb(s.backgroundColor) || s.boxShadow !== 'none'); };
+    out.nested = all.filter(e => vis(e) && boxy(e) && [...e.querySelectorAll('*')].some(x => boxy(x) && [...x.querySelectorAll('*')].some(boxy))).length;
+    out.bigNum = textEls.filter(e => { const b = e.getBoundingClientRect(); return b.top < innerHeight && parseFloat(getComputedStyle(e).fontSize) >= 72 && /^[\d\s.,+%×x/]+$/.test(txt(e)); }).map(txt).slice(0, 2);
+    out.iconLib = !!document.querySelector('svg.lucide,[class*="lucide-"],svg.feather,[class*="heroicon"],i[class*="fa-"],.material-icons,.material-symbols-outlined,[class*="ph-"],iconify-icon');
+    const secs = [...document.querySelectorAll('main section, main > div')].filter(vis);
+    const rv = {}; for (const sct of secs) { const toks = new Set([sct, ...sct.querySelectorAll('*')].flatMap(x => [...x.classList, ...Object.keys(x.dataset).map(d => 'data-' + d)]).filter(t => /reveal|fade|anim|aos|appear|felbukkan|megjelen|beuszik|sr-/i.test(t))); toks.forEach(t => rv[t] = (rv[t] || 0) + 1); }
+    out.sameReveal = secs.length >= 4 ? Object.entries(rv).filter(([, n]) => n / secs.length >= .8).map(([t]) => t) : [];
+    const lc = body.toLowerCase();
+    const HARD = ['nem csupán', 'fedezze fel', 'fedezd fel', 'legyen szó', 'kulináris utazás', 'ízek harmóniája', 'páratlan élmény', 'felejthetetlen élmény', 'egyedülálló élmény', 'varázslatos hangulat', 'fáradjon beljebb', 'válasszon bátran', 'gondosan válogatott', 'kényeztesse', 'minden falat', 'a város szívében', 'ahol a hagyomány', 'entdecken sie', 'tauchen sie ein', 'unvergessliches erlebnis', 'mehr als nur', 'ein ort, an dem', 'elevate', 'seamless', 'unlock', 'delve', 'nestled', 'a testament to', "whether you're", 'more than just', 'embark', 'unforgettable experience', 'curated', 'crafted with', 'look no further', 'in the heart of'];
+    const SOFT = ['várjuk szeretettel', 'szenvedély', 'prémium minőség', 'tökéletes választás', 'élmény', 'különleges', 'exkluzív', 'egyedi hangulat', 'erlebnis', 'experience'];
+    out.phrases = HARD.filter(x => lc.includes(x)); out.phrasesSoft = SOFT.filter(x => lc.includes(x));
+    if (/nem csak .{1,40}, hanem/i.test(body)) out.phrases.push('nem csak…, hanem');
+    if (/ahol (a|az) .{1,30} találkozik/i.test(body)) out.phrases.push('ahol a … találkozik');
+    if (/where .{1,30} meets/i.test(body)) out.phrases.push('where … meets');
+    out.triad = [...document.querySelectorAll('h1,h2,h3')].filter(vis).map(h => h.textContent.trim()).filter(t => /^[^,.]{2,22}, [^,.]{2,22} (és|und|and|&) [^,.]{2,22}\.?$/i.test(t)).slice(0, 2);
     return out;
   }, SLOP_FONTS);
   await c.close();
@@ -161,6 +194,21 @@ async function scanPage(browser, url, file, lang, w) {
   if (tot >= 6 && rv[0][1] / tot > .85 && +rv[0][0] >= 6) warn('egyforma-lekerekites', where, `${tot} doboz közül ${rv[0][1]} ugyanazzal a ${rv[0][0]} px lekerekítéssel`);
   if (r.hier < 1.6) fail('cim-hierarchia', where, `a h1 csak ${r.hier.toFixed(2)}× akkora, mint a szöveg (legalább 1,6×, inkább 3× kell)`);
   if (r.balance && w >= 1280) warn('text-wrap', where, `${r.balance} főcímen nincs text-wrap: balance`);
+
+  if (r.claudeLook) fail('claude-szinek', where, 'krém háttér + terrakotta kiemelés: ez a „Claude-kinézet”, a leggyakoribb AI-paletta');
+  if (r.acid) fail('sav-kiemeles', where, 'majdnem fekete háttér + egy neon (sav-zöld/türkiz) kiemelés: második rendű AI-alapértelmezés');
+  if (r.mono.length >= 3) fail('mono-cimkek', where, `${r.mono.length} apró monospace címke (pl. ${r.mono.slice(0, 3).join(' | ')}): csak ha a történethez kötődik`);
+  if (r.cards) fail('egyforma-kartyak', where, `${r.cards} sor egyforma ikon + cím + szöveg kártya (a legismertebb AI-sablon)`);
+  if (r.nested >= 2) warn('doboz-a-dobozban', where, `${r.nested} helyen lekerekített doboz a dobozban a dobozban`);
+  if (r.bigNum.length) warn('nagy-szam', where, 'óriás szám az első képernyőn: ' + r.bigNum.join(' | '));
+  if (r.iconLib) fail('ikonkeszlet', where, 'általános ikonkészlet (Lucide/Feather/Heroicons/Font Awesome/Material): saját vagy a helyhez kötött jel kell');
+  if (r.sameReveal.length) warn('ugyanaz-a-megjelenes', where, `a szakaszok 80%-a ugyanazzal a megjelenéssel jön be (${r.sameReveal.join(', ')}): változtass vagy hagyd el`);
+  if (r.phrases.length) fail('ai-szoveg', where, 'AI-szófordulat: ' + r.phrases.slice(0, 4).join(' | '));
+  if (r.phrasesSoft.length >= 2) warn('ai-szoveg-gyanus', where, 'gyakori töltelékszavak: ' + r.phrasesSoft.join(' | '));
+  if (r.triad.length) warn('harmas-cim', where, 'hármas felsorolás a címben: ' + r.triad[0]);
+  // halmozás: egy-egy jel még lehet véletlen, 4 különböző együtt már AI-oldal (Krebs, 1590 oldal)
+  const tells = new Set([...fails, ...warns].filter(x => x.includes(`] ${where}:`)).map(x => x.slice(1, x.indexOf(']'))).filter(id => !['text-wrap', 'impeccable', 'teszt'].includes(id)));
+  if (tells.size >= 4) fail('halmozas', where, `${tells.size} különböző AI-jel egy oldalon (${[...tells].join(', ')}): külön-külön kicsi, együtt elárulja`);
 }
 
 /* ---------- 3. forráskód ---------- */
@@ -170,7 +218,7 @@ function scanSource() {
   const SECTION = /(<!--|\/\*|\/\/)\s*(=+\s*)?(hero|features?|pricing|testimonials?|footer|header|navbar|navigation|cta|about|contact|section|gallery|faq)(\s+section)?\s*(=+\s*)?(-->|\*\/|$)/i;
   for (const f of files) {
     const rel = path.relative(SITE, f), src = fs.readFileSync(f, 'utf8');
-    const lines = src.split('\n');
+    const lines = src.split('\n'); let restating = 0;
     const sec = lines.filter(l => SECTION.test(l.trim())).length;
     if (sec >= 2) fail('szakasz-komment', rel, `${sec} szakaszt megnevező komment (pl. „<!-- Hero Section -->”): töröld, vagy írd le a döntést`);
     lines.forEach((l, i) => {
@@ -178,7 +226,11 @@ function scanSource() {
       if (/lovable|gpt-engineer|v0\.dev|bolt\.new|data-start=|data-end=|Generated by|generated with (ai|chatgpt|claude)/i.test(l)) fail('generator-nyom', `${rel}:${i + 1}`, 'generátor-nyom: ' + l.trim().slice(0, 80));
       if (/transition\s*:\s*all\b/.test(l)) fail('transition-all', `${rel}:${i + 1}`, 'transition: all (sorold fel a mozgó tulajdonságokat)');
       if (/(\/\/|\/\*|<!--).*\p{Extended_Pictographic}/u.test(l)) fail('emoji-kodban', `${rel}:${i + 1}`, 'emoji kommentben');
+      if (/(\/\/|\/\*|<!--)\s*(initialize|init the|add event listener|get the|set the|create (a|the)|function to|handle the|main container|wrapper for|this (function|code|section))/i.test(l)) restating++;
+      if (/\bclass=["'][^"']*\b(hero-section|cta-button|feature-card|features-grid|testimonial-card|pricing-card|glass-card|gradient-text|section-title|card-grid)\b/.test(l)) warn('ai-osztalynev', `${rel}:${i + 1}`, 'sablonos osztálynév: ' + (l.match(/(hero-section|cta-button|feature-card|features-grid|testimonial-card|pricing-card|glass-card|gradient-text|section-title|card-grid)/) || [''])[0]);
+      if (/\b(bg-gradient-to-[a-z]+|from-(purple|indigo|violet|pink)-\d{3})\b/.test(l)) fail('tailwind-atmenet', `${rel}:${i + 1}`, 'Tailwind lila/indigó színátmenet');
     });
+    if (restating >= 3) fail('magyarazo-komment', rel, `${restating} kommentár csak elmondja, amit a kód csinál (AI-szokás): töröld vagy írd le a miértet`);
   }
 }
 

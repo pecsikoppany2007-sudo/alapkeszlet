@@ -53,7 +53,7 @@ def missing():
 nev = H.escape(CFG['nev'])
 cim = H.escape(CFG['cim'])
 tel = CFG.get('telefon', '')
-tel_a = f'<a href="tel:{tel.replace(" ", "")}">{H.escape(tel)}</a>' if tel else ''
+tel_a = f'<a href="tel:{tel.replace(" ", "")}">{H.escape(tel).replace(" ", "&nbsp;")}</a>' if tel else ''
 store_key = (CFG.get('rovid') or 'oldal') + '-lang'
 egyeni = O.get('tipus', 'egyeni') == 'egyeni'
 
