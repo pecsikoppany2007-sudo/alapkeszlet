@@ -18,5 +18,6 @@ A munka végén minden új tanulságot írj vissza a ketto-tudas repóba (ott a 
 
 - Beállítás: `oldal.json`, majd `python3 eszkozok/beallit.py` (a `site/js/kit.js` generált fájl: a `site/js/kit/*.js` modulokat szerkeszd).
 - Telepítés: `npm ci` és `npx playwright install chromium`.
+- Ha az `npm ci` nem éri el a registryt: `npm run test:helyi` (helyi részek), a teljes ítélet a GitHub Actioné.
 - Minőségkapu minden előnézet és átadás előtt: `npm test` (kapu + kódellenőrzés + AI-szűrő + Lighthouse). Zöld nélkül nincs átadás.
 - Részletek: `README.md`, `docs/minosegi-szabalyok.md`.

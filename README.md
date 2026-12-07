@@ -9,6 +9,7 @@ A legjobb oldalaink bevált, stílustól független részei egy helyen, plusz eg
 2. `oldal.json` kitöltése: név, cím, telefon, nyelvek, nyitvatartás, intro szövege, üzemeltető adatai, funkciók.
 3. `python3 eszkozok/beallit.py` → megírja a `site/js/oldal.js`, `site/js/kit.js` és `site/jogi.html` fájlt.
 4. `npm install` → `npm test` (Playwright + kódellenőrzés + AI-jel szűrő + Lighthouse). Zöld = mehet.
+   Ha nincs hálózat az npm-hez (pl. felhős Claude-konténer): `npm run test:helyi` (globális Playwrighttal futtatja a kaput, a kódellenőrzést és az AI-szűrőt; ami helyben hiányzik, azt a GitHub Action futtatja minden push után).
 5. Netlify: új projekt a repóból, publish könyvtár `site` (a `netlify.toml` ezt már tudja). Köztes commitokba `[skip netlify]`.
 
 ## Mi van benne
