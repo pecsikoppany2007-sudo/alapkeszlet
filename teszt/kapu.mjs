@@ -249,6 +249,8 @@ function checkAssets() {
 const AXE = path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js');
 async function checkA11y(file, lang, w) {
   const where = `${file} ${lang} ${w}px akadálymentesség`;
+  // helyi mód (felhős konténer npm nélkül): ha nincs axe-core, figyelmeztet, a teljes ellenőrzést a GitHub Action futtatja
+  if (process.env.KAPU_HELYI && !fs.existsSync(AXE)) { warn(file, 'akadálymentesség kihagyva helyben (nincs axe-core): a GitHub Action futtatja'); return; }
   const c = await ctx({ viewport: { width: w, height: 800 }, ...(w < 800 ? { hasTouch: true, isMobile: true } : {}) }, { lang }); const p = await c.newPage(); watch(p, where);
   await p.goto(`${url}/${file}`, { waitUntil: 'load' }); await p.waitForTimeout(600);
   await p.addScriptTag({ path: AXE });

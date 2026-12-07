@@ -39,7 +39,7 @@ const read = f => fs.readFileSync(f, 'utf8');
 function validate() {
   let out = '';
   try { out = execFileSync('npx', ['--no-install', 'html-validate', '--formatter', 'json', ...HTML.map(rel)], { cwd: SITE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120e3 }); }
-  catch (e) { out = e.stdout || ''; if (!out) { fail('html-ervenyes', 'eszköz', 'a html-validate nem futott le: ' + String(e.message).split('\n')[0].slice(0, 120)); return; } }
+  catch (e) { out = e.stdout || ''; if (!out) { (process.env.KAPU_HELYI ? warn : fail)('html-ervenyes', 'eszköz', (process.env.KAPU_HELYI ? 'helyben kihagyva, a GitHub Action futtatja; ' : '') + 'a html-validate nem futott le: ' + String(e.message).split('\n')[0].slice(0, 120)); return; } }
   let list; try { list = JSON.parse(out); } catch { fail('html-ervenyes', 'eszköz', 'olvashatatlan kimenet'); return; }
   for (const f of list) for (const m of f.messages) (m.severity === 2 ? fail : warn)('html-ervenyes', `${path.relative(SITE, path.resolve(SITE, f.filePath))}:${m.line}`, `${m.ruleId}: ${m.message.slice(0, 140)}`);
 }
@@ -209,7 +209,7 @@ async function pageCheck(browser, url, file, lang, mobile) {
     out.noHu = [];
     if (hu) { const cv = document.createElement('canvas').getContext('2d'); const fams = new Set();
       for (const e of document.querySelectorAll('body *')) if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && vis(e)) fams.add(getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/["']/g, ''));
-      for (const f of fams) { if (![...document.fonts].some(x => x.family.replace(/["']/g, '') === f && x.status === 'loaded')) continue; // csak a letöltött webbetűk (a rendszerbetű a látogató gépén múlik) const w = fb => { cv.font = `40px "${f}", ${fb}`; return cv.measureText('őŐűŰ').width; }; const base = fb => { cv.font = `40px ${fb}`; return cv.measureText('őŐűŰ').width; };
+      for (const f of fams) { if (![...document.fonts].some(x => x.family.replace(/["']/g, '') === f && x.status === 'loaded')) continue; /* csak a letöltött webbetűk (a rendszerbetű a látogató gépén múlik) */ const w = fb => { cv.font = `40px "${f}", ${fb}`; return cv.measureText('őŐűŰ').width; }; const base = fb => { cv.font = `40px ${fb}`; return cv.measureText('őŐűŰ').width; };
         if (Math.abs(w('monospace') - base('monospace')) < .5 && Math.abs(w('serif') - base('serif')) < .5 && document.fonts.check(`40px "${f}"`)) out.noHu.push(f); } }
     // érintési célméret (WCAG 2.2: 24×24), a szövegközi linkek kivételével
     out.small = mobile ? [...document.querySelectorAll('a[href],button,input,select,[role=button]')].filter(e => { if (!vis(e)) return false; const b = e.getBoundingClientRect(); const inline = getComputedStyle(e).display === 'inline'; return !inline && (b.width < 24 || b.height < 24); }).map(e => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 20)).slice(0, 4) : [];
