@@ -202,9 +202,14 @@ async function pageCheck(browser, url, file, lang, mobile) {
     out.blurry = []; out.huge = [];
     for (const i of document.querySelectorAll('img')) { if (!vis(i) || !i.naturalWidth || /\.svg/.test(i.currentSrc)) continue;
       const need = i.getBoundingClientRect().width * devicePixelRatio, fit = getComputedStyle(i).objectFit;
-      const natural = fit === 'cover' ? Math.min(i.naturalWidth, i.naturalHeight * i.getBoundingClientRect().width / i.getBoundingClientRect().height) : i.naturalWidth;
+      /* srcset w-leírónál a naturalWidth sűrűséggel osztott CSS-méret, nem a valódi pixel: a valódi szélesség a kiválasztott jelölt w-je */
+      let rw = i.naturalWidth; const pic = i.closest('picture'), cur = i.currentSrc;
+      for (const e of [...(pic ? pic.querySelectorAll('source') : []), i]) for (const cnd of (e.getAttribute('srcset') || '').split(',')) {
+        const [src, d] = cnd.trim().split(/\s+/); if (src && d && /w$/.test(d) && cur.endsWith(src.replace(/^\.?\//, ''))) rw = parseInt(d); }
+      const rh = i.naturalHeight * rw / i.naturalWidth;
+      const natural = fit === 'cover' ? Math.min(rw, rh * i.getBoundingClientRect().width / i.getBoundingClientRect().height) : rw;
       if (natural < need * .55 && i.getBoundingClientRect().width > 120) out.blurry.push(`${i.currentSrc.split('/').pop()} (${Math.round(natural)} px, kellene ~${Math.round(need)})`);
-      if (i.naturalWidth > need * 2.6 && i.naturalWidth > 1200) out.huge.push(`${i.currentSrc.split('/').pop()} (${i.naturalWidth} px, elég ~${Math.round(need)}): sizes/srcset`); }
+      if (rw > need * 2.6 && rw > 1200) out.huge.push(`${i.currentSrc.split('/').pop()} (${rw} px, elég ~${Math.round(need)}): sizes/srcset`); }
     // ő/ű a betűkben (mérés: a betűvel és két különböző tartalék betűvel ugyanakkora-e)
     out.noHu = [];
     if (hu) { const cv = document.createElement('canvas').getContext('2d'); const fams = new Set();
