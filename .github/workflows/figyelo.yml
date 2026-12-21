@@ -1,0 +1,20 @@
+# Napi figyelő: él-e az oldal, jó-e az SSL, megvan-e a sitemap.xml, robots.txt és llms.txt.
+# Csak akkor dolgozik, ha az oldal.json "domain" ki van töltve (az elesites.py tölti ki). Piros futás = a GitHub e-mailt küld a repó gazdájának,
+# így előbb tudunk a leállásról, mint a vendégek. Figyelem: 60 nap repó-tevékenység nélkül a GitHub szünetelteti az ütemezett futást;
+# ilyenkor az Actions fülön egy kattintással újraindítható (a havi Gondozás-ellenőrzés része).
+name: figyelo
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+jobs:
+  figyelo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Élő oldal ellenőrzése
+        run: |
+          D=$(python3 -c "import json;print(json.load(open('oldal.json')).get('domain',''))")
+          if [ -z "$D" ]; then echo "Még nincs domain az oldal.json-ban, nincs mit figyelni."; exit 0; fi
+          python3 eszkozok/domain_ellenorzes.py "$D" --figyelo

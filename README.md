@@ -25,7 +25,9 @@ A legjobb oldalaink bevált, stílustól független részei egy helyen, plusz eg
 | `60-nyitva.js` | Darling | nyitvatartás-táblázat + „most nyitva / holnap 12:00-kor nyitunk” |
 | `70-apro.js` | mind | mobil menü (Esc, aria), térkép csak kattintásra, fülcím elnavigáláskor |
 | `80-intro.js` | Darling v2 | film-intro: gépelt cím, mostani idő, filmfelirat, fény felkapcsol; munkamenetenként egyszer, kihagyható |
-| `90-etlap.js` | új | étlap `data/menu.json`-ból vagy Google-táblázatból |
+| `15-suti.js` | alapcsomag | sütisáv + Google Analytics 4, Consent Mode v2 „basic”: hozzájárulás előtt semmi nem töltődik a Google-től; csak ha `meres.ga4` ki van töltve |
+| `90-etlap.js` | új | étlap `data/menu.json`-ból vagy Google-táblázatból, allergénekkel (EU 14, számmal + jelmagyarázat) |
+| `95-gyik.js` | alapcsomag | GYIK (`oldal.json` → `gyik`) nyelvváltáskor újrarajzolva |
 
 **Alapból csak a stílustól független részek futnak** (nyelv, nyitvatartás, étlap, mobil menü, térkép, jogi oldal).
 A hangulati elemek (görgetés, kurzor, címek beúszása, lámpák, intro) mind ki vannak kapcsolva: minden oldal egyedi, ezeket csak akkor kapcsold be
@@ -41,6 +43,12 @@ Régi oldalba is átvihető: a modul fájlja + a hozzá tartozó rész a `css/ki
 - **Útvonaltervezés link:** `<a href="#" data-utvonal>` → Google Térkép útvonal a hely nevére és címére.
 - **Ünnepnapi nyitvatartás:** `oldal.json` → `kivetelek`. A „most nyitva” sor és a Google is ezt használja, a táblázat alatt 3 héttel előre kiírja.
 
+- **AI-keresők (ChatGPT, Gemini, Perplexity):** `site/llms.txt` a cégadatokból, nyitvatartásból, étlapból, GYIK-ból.
+- **GYIK:** `oldal.json` → `gyik` (csak a tulaj által megerősített válasz) → `<!-- gyik -->` jelölők közé HTML + FAQPage JSON-LD.
+- **Search Console:** `meres.search_console` → `google-site-verification` meta. **GA4:** `meres.ga4` (G-…) → sütisáv + mérés.
+- **Régi oldal költözése:** `atiranyitasok` → `site/_redirects` (301), hogy a régi Google-találatok ne vesszenek el.
+- **Akadálymentességi nyilatkozat** (WCAG 2.1 AA) a jogi oldalon, link minden lábléc­ben.
+
 - **Stúdió-hivatkozás a láblécben:** `oldal.json` → `keszito.url` (üresen nem jelenik meg).
 
 ## Kész részletek és eszközök
@@ -48,6 +56,11 @@ Régi oldalba is átvihető: a modul fájlja + a hozzá tartozó rész a `css/ki
 - `docs/minta-reszletek.html`: kapcsolati űrlap (Netlify Forms, spam-csapda, hozzájárulás, köszönő üzenet oldalváltás nélkül;
   ingyen 100 beküldés/hó), YouTube/Instagram csak kattintásra (`data-beagyazas`, youtube-nocookie). A funkciót az `oldal.json`-ban is kapcsold be,
   a jogi oldal magától kiegészül.
+- Hírlevél-feliratkozás (`hirlevel` minta, Netlify Forms, kötelező hozzájárulás): `funkciok.hirlevel: true`, a jogi oldal kiegészül.
+- **QR-kód** az étlaphoz/asztalra: `pip install qrcode && python3 eszkozok/qr.py` → `forras/qr/*.svg` (nyomdába vektor).
+- **Domain + e-mail ellenőrzés:** `python3 eszkozok/domain_ellenorzes.py pelda.hu`: HTTPS, SSL lejárat, átirányítások, sitemap/robots/llms.txt,
+  MX, SPF, DKIM, DMARC. A `figyelo` GitHub Action naponta lefuttatja az élő oldalra (leállás, lejáró SSL → piros e-mail a GitHubtól).
+- **Átadási lista:** `docs/atadasi-lista.md`: minden kézi lépés élesítés előtt és után (Search Console, Cégprofil, DNS, vélemények, havi AI-ellenőrzés).
 - **Betű saját tárhelyre:** `npm run betu -- "Fraunces" 300,400 --dolt` → woff2 a `site/fonts/`-ba (latin + latin-ext, benne ő/ű), `site/css/betuk.css`,
   licenc, és kiírja a preload sort. Google Fonts linket soha ne tegyél az oldalba (GDPR, a kapu megbuktatja).
 
@@ -106,6 +119,9 @@ Minden pushnál lefut, és pirosra vált, ha:
 - az oldal hozzájárulás nélkül külső szerverhez kapcsolódik (pl. Google Fonts, YouTube, térkép kattintás előtt: GDPR-hiba);
 - hiányzik vagy rossz hosszú a lap címe / leírása, nincs megosztási kép, hibásak a cégadatok, nem pontosan 1 db h1 van;
 - egy képnek nincs width/height-ja (ugrál betöltéskor), egy betűnek nincs font-display-e;
+- alapcsomag: hiányzik az llms.txt vagy az akadálymentességi nyilatkozat (és a link a láblécben), az űrlapon nincs spam-csapda vagy kötelező hozzájárulás,
+  a GYIK és a FAQPage nem egyezik, van átirányítás `_redirects` nélkül, GA4 mellett nincs sütisáv vagy a Google-kód hozzájárulás előtt betöltődik
+  (figyelmeztet: MINTA GYIK, élő domain Search Console nélkül, vendéglátóhely allergének nélkül);
 - az első képernyőn lusta (`loading=lazy`) kép van; JS 300 KB vagy CSS 100 KB fölött; egy kép 1 MB, videó 8 MB, ikon 40 KB fölött;
 - az élő nyelvváltás más szöveget ad, mint a friss betöltés;
 - az intro nem tűnik el 15 mp alatt, vagy újratöltéskor megint lejátszódik;

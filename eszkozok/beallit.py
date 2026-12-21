@@ -6,7 +6,11 @@
 #  - a <!-- fej --> blokk: ikonok, téma szín, megosztási kép (og/twitter), Google-nek szóló cégadatok (JSON-LD:
 #    típus, cím, telefon, koordináta, nyitvatartás, ünnepnapok, profilok) – ettől jelenik meg szépen a Google-ben és megosztáskor
 #  - site/site.webmanifest, és ha hiányzik: helykitöltő megosztási kép és apple-touch-icon (cseréld valódira!)
-#  - a jogi.html újragenerálása
+#  - GYIK: a <!-- gyik --> blokk (HU, JS nélkül is olvasható) + FAQPage JSON-LD (Google, AI-keresők)
+#  - site/llms.txt: tömör, gépileg olvasható összefoglaló az AI-keresőknek (ChatGPT, Gemini, Perplexity)
+#  - Search Console igazoló címke, GA4-azonosító a süti-sávnak (oldal.json "meres")
+#  - site/_redirects a régi oldal címeiről (oldal.json "atiranyitasok", 301)
+#  - a jogi.html újragenerálása (benne az akadálymentességi nyilatkozat)
 import html as H
 import json
 import pathlib
@@ -24,8 +28,20 @@ base = ('https://' + cfg['domain']) if cfg.get('domain') else cfg.get('netlify',
 warn = []
 
 # ---------------------------------------------------------------- JS beállítás + modulok
-js = {k: cfg[k] for k in ('nev', 'cim', 'telefon', 'nyelvek', 'nyitvatartas', 'kivetelek', 'intro', 'tablazat_csv') if k in cfg}
+js = {k: cfg[k] for k in ('nev', 'cim', 'telefon', 'nyelvek', 'nyitvatartas', 'kivetelek', 'intro', 'tablazat_csv', 'gyik') if k in cfg}
 js['rovid'] = rovid
+meres = cfg.get('meres') or {}
+ga4 = (meres.get('ga4') or '').strip()
+if ga4 and not re.fullmatch(r'G-[A-Z0-9]{4,16}', ga4):
+    warn.append(f'meres.ga4 = "{ga4}": nem GA4-azonosító (G-XXXXXXX formájú legyen), kihagytam')
+    ga4 = ''
+if ga4:
+    js['ga4'] = ga4
+if cfg.get('funkciok', {}).get('analitika') and not ga4:
+    warn.append('funkciok.analitika be van kapcsolva, de nincs meres.ga4 azonosító')
+gyik = [q for q in (cfg.get('gyik') or []) if q.get('k') and q.get('v')]
+if any('MINTA' in str(q) for q in gyik):
+    warn.append('oldal.json "gyik": még MINTA válasz van benne, írd át a tulaj valódi válaszára')
 if not cfg.get('funkciok', {}).get('google_tablazat_menu'):
     js['tablazat_csv'] = ''
 (SITE / 'js' / 'oldal.js').write_text('/* A beallit.py írja az oldal.json-ból, ne kézzel szerkeszd. */\nwindow.OLDAL = ' + json.dumps(js, ensure_ascii=False, indent=1) + ';\n')
@@ -102,6 +118,11 @@ if cfg.get('funkciok', {}).get('telefonos_foglalas'):
 if (SITE / 'data' / 'menu.json').exists() and base:
     ld['hasMenu'] = base + '/#etlap'
 
+faq = None
+if gyik:
+    faq = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q['k'][0], 'acceptedAnswer': {'@type': 'Answer', 'text': q['v'][0]}} for q in gyik]}
+
 LOC = {'hu': 'hu_HU', 'de': 'de_DE', 'en': 'en_GB'}
 def esc(s):
     return H.escape(str(s), quote=True)
@@ -127,7 +148,17 @@ def head_block(page):
         '<meta name="twitter:card" content="summary_large_image">',
         '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>',
     ]
+    if faq and 'data-gyik' in page:
+        out.append('<script type="application/ld+json">' + json.dumps(faq, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>')
+    sc = (meres.get('search_console') or '').strip()
+    if sc:
+        out.insert(0, f'<meta name="google-site-verification" content="{esc(sc)}">')
     return '\n'.join(out)
+
+
+def gyik_html():
+    # az első nyelv statikusan a HTML-ben (JS nélkül és a keresőnek is olvasható); a 95-gyik.js nyelvváltáskor újraírja
+    return ''.join(f'<details class="gyik__k"><summary>{esc(q["k"][0])}</summary><p>{esc(q["v"][0])}</p></details>' for q in gyik)
 
 for page in SITE.glob('*.html'):
     s = page.read_text()
@@ -141,6 +172,7 @@ for page in SITE.glob('*.html'):
     kt = (k.get('szoveg') or ['Weboldal: kettő'])
     credit = f'<a href="{esc(k["url"])}" rel="noopener" data-i18n="ftKeszito">{esc(kt[0])}</a>' if k.get('url') else ''
     s2 = re.sub(r'(<!-- keszito -->).*?(<!-- /keszito -->)', lambda mm: mm.group(1) + credit + mm.group(2), s2, flags=re.S)
+    s2 = re.sub(r'(<!-- gyik -->).*?(<!-- /gyik -->)', lambda mm: mm.group(1) + gyik_html() + mm.group(2), s2, flags=re.S)
     s2 = re.sub(r'(<!-- fej:[^>]*-->\n).*?(<!-- /fej -->)', lambda mm: mm.group(1) + head_block(s2) + '\n' + mm.group(2), s2, flags=re.S)
     if s2 != s:
         page.write_text(s2)
@@ -150,6 +182,58 @@ for page in SITE.glob('*.html'):
     'background_color': cfg.get('szin', '#12110f'), 'theme_color': cfg.get('szin', '#12110f'),
     'icons': [{'src': '/apple-touch-icon.png', 'sizes': '180x180', 'type': 'image/png'}, {'src': '/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}],
 }, ensure_ascii=False, indent=1) + '\n')
+
+# ---------------------------------------------------------------- llms.txt (AI-keresők: tömör, tényszerű összefoglaló)
+NAP = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat']
+lrs = cfg.get('leiras') or []
+llm = [f'# {nev}', '', f'> {lrs[0] if lrs else nev}', '']
+for i, l in enumerate(langs[1:], 1):
+    if i < len(lrs) and lrs[i]:
+        llm.append(f'> ({l}) {lrs[i]}')
+llm += ['', '## Alapadatok', f'- Cím: {cfg.get("cim", "")}']
+if cfg.get('telefon'):
+    llm.append(f'- Telefon: {cfg["telefon"]}')
+if cfg.get('email_publikus'):
+    llm.append(f'- E-mail: {cfg["email_publikus"]}')
+if base:
+    llm.append(f'- Weboldal: {base}/')
+llm.append('- Nyelvek: ' + ', '.join(langs))
+for u in prof:
+    llm.append(f'- Profil: {u}')
+nyt = cfg.get('nyitvatartas') or []
+if nyt:
+    llm += ['', '## Nyitvatartás']
+    for d in [1, 2, 3, 4, 5, 6, 0]:
+        if d < len(nyt):
+            o, c = nyt[d]
+            llm.append(f'- {NAP[d]}: ' + (f'{o}–{c}' if o else 'zárva'))
+    for day, (o, c) in sorted((cfg.get('kivetelek') or {}).items()):
+        llm.append(f'- {day}: ' + (f'{o}–{c}' if o else 'zárva'))
+mj = SITE / 'data' / 'menu.json'
+if mj.exists():
+    try:
+        menu = json.loads(mj.read_text())
+        llm += ['', '## Étlap']
+        for kat in menu.get('kategoriak', []):
+            tet = ', '.join(f'{t["nev"][0]}' + (f' ({t["ar"]} Ft)' if t.get('ar') else '') for t in kat.get('tetelek', []))
+            llm.append(f'- {kat["nev"][0]}: {tet}')
+    except (ValueError, KeyError, IndexError):
+        warn.append('data/menu.json hibás, az llms.txt-be nem került étlap')
+if gyik:
+    llm += ['', '## Gyakori kérdések']
+    for q in gyik:
+        llm += [f'### {q["k"][0]}', q['v'][0], '']
+pages = sorted(p.name for p in SITE.glob('*.html') if p.name not in ('404.html',))
+llm += ['', '## Oldalak'] + [f'- [{p}]({(base + "/") if base else ""}{"" if p == "index.html" else p})' for p in pages]
+(SITE / 'llms.txt').write_text('\n'.join(llm).rstrip() + '\n')
+
+# ---------------------------------------------------------------- régi címek átirányítása (301)
+red = cfg.get('atiranyitasok') or {}
+rp = SITE / '_redirects'
+if red:
+    rp.write_text('# A beallit.py írja az oldal.json "atiranyitasok" részéből.\n' + ''.join(f'{a}  {b}  301\n' for a, b in red.items()))
+elif rp.exists() and rp.read_text().startswith('# A beallit.py'):
+    rp.unlink()
 
 subprocess.run([sys.executable, str(ROOT / 'eszkozok' / 'jogi.py')], check=True)
 print('kész:', rovid, '|', ', '.join(langs), '|', len(mods), 'modul')

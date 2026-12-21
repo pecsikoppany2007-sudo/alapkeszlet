@@ -1,4 +1,4 @@
-# Jogi oldal (site/jogi.html) generátor: impresszum + adatkezelési tájékoztató + sütik, HU|DE|EN.
+# Jogi oldal (site/jogi.html) generátor: impresszum + adatkezelési tájékoztató + sütik + akadálymentességi nyilatkozat, HU|DE|EN.
 # A Katlan Borozó jogi szövegéből általánosítva (2026-10-30), az oldal.json "funkciok" kapcsolói szerint.
 # Üres üzemeltetői adat = narancs [kitöltendő] jelölés; az elesites.py ilyenkor nem engedi élesíteni.
 # Tények: Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, privacy@netlify.com, EU-US DPF (netlify.com/privacy, 2026-04-10).
@@ -81,10 +81,12 @@ if fot:
     imp.append(('p', tuple(H.escape(fot.get(l, fot.get('hu', ''))) for l in ALL)))
 
 # ---------------------------------------------------------------- adatkezelés
-short = [S3('A weboldalon nincs regisztráció és hírlevél.|Die Website hat keine Registrierung und keinen Newsletter.|The website has no sign-up and no newsletter.')]
+GA4 = ((CFG.get('meres') or {}).get('ga4') or '').strip()
+ANAL = bool(F.get('analitika') or GA4)
+short = [S3('A weboldalon nincs regisztráció.|Die Website hat keine Registrierung.|The website has no sign-up.') if F.get('hirlevel') else S3('A weboldalon nincs regisztráció és hírlevél.|Die Website hat keine Registrierung und keinen Newsletter.|The website has no sign-up and no newsletter.')]
 if not F.get('urlap'):
     short.append(S3(' Űrlap sincs.| Es gibt auch kein Formular.| There is no form either.'))
-if not F.get('analitika'):
+if not ANAL:
     short.append(S3(' Nem mérjük a látogatottságot, és nem használunk hirdetési vagy követőkódot.| Wir messen keine Besucherzahlen und verwenden keine Werbe- oder Tracking-Codes.| We do not measure visits and use no advertising or tracking code.'))
 short.append(S3(' Személyes adatot a tárhelyszolgáltató technikai naplói rögzítenek, ezen kívül csak azt kezeljük, amit Ön megad nekünk.| Personenbezogene Daten erfassen die technischen Protokolle des Hosting-Anbieters; darüber hinaus verarbeiten wir nur, was Sie uns mitteilen.| Personal data is recorded in the hosting provider’s technical logs; beyond that we only process what you give us.'))
 
@@ -155,7 +157,24 @@ if F.get('beagyazas_kattintasra'):
     priv.append(('p', S3('A videók (YouTube) és a közösségi tartalmak (például Instagram) csak akkor töltődnek be, ha a lejátszás vagy a betöltés gombra kattint. Ekkor a böngészője kapcsolódik az adott szolgáltató szerveréhez, amely megkapja az IP-címét, és sütiket helyezhet el; erre a szolgáltató saját adatkezelési szabályai vonatkoznak. A YouTube-videókat a sütiket csökkentő (youtube-nocookie.com) módban ágyazzuk be. Jogalap: az Ön hozzájárulása, amelyet a kattintással ad meg (GDPR 6. cikk (1) bekezdés a) pont).'
                          '|Videos (YouTube) und Social-Media-Inhalte (zum Beispiel Instagram) laden erst, wenn Sie auf Abspielen oder Laden klicken. Dann verbindet sich Ihr Browser mit dem jeweiligen Anbieter, der Ihre IP-Adresse erhält und Cookies setzen kann; es gelten dessen Datenschutzregeln. YouTube-Videos binden wir im erweiterten Datenschutzmodus (youtube-nocookie.com) ein. Rechtsgrundlage: Ihre Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO).'
                          '|Videos (YouTube) and social media content (for example Instagram) only load when you click play or load. Your browser then connects to that provider, which receives your IP address and may set cookies; its own privacy rules apply. We embed YouTube videos in privacy-enhanced mode (youtube-nocookie.com). Legal basis: your consent given by clicking (Article 6(1)(a) GDPR).')))
-if F.get('analitika'):
+if F.get('hirlevel'):
+    sec('Hírlevél|Newsletter|Newsletter')
+    priv.append(('ul', [
+        S3('<b>Adatok:</b> e-mail cím, és ha megadja, a neve.|<b>Daten:</b> E-Mail-Adresse und, falls angegeben, Ihr Name.|<b>Data:</b> e-mail address and, if you give it, your name.'),
+        S3('<b>Cél és jogalap:</b> hírlevél küldése (programok, újdonságok); az Ön hozzájárulása (GDPR 6. cikk (1) bekezdés a) pont). Minden levél alján egy kattintással leiratkozhat, és ezzel a hozzájárulását visszavonja.|<b>Zweck und Rechtsgrundlage:</b> Versand des Newsletters (Veranstaltungen, Neuigkeiten); Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Am Ende jeder E-Mail können Sie sich mit einem Klick abmelden und damit Ihre Einwilligung widerrufen.|<b>Purpose and legal basis:</b> sending the newsletter (events, news); your consent (Article 6(1)(a) GDPR). You can unsubscribe with one click at the bottom of every e-mail, which withdraws your consent.'),
+        S3('<b>Meddig:</b> a leiratkozásig.|<b>Speicherdauer:</b> bis zur Abmeldung.|<b>How long:</b> until you unsubscribe.'),
+        S3('<b>Adatfeldolgozó:</b> Netlify, Inc. (Netlify Forms), a fenti feltételekkel; ha a leveleket hírlevélküldő szolgáltató küldi, annak neve: <mark class="todo">[kitöltendő: hírlevélküldő szolgáltató, ha van]</mark>.|<b>Auftragsverarbeiter:</b> Netlify, Inc. (Netlify Forms), wie oben; Versanddienst: <mark class="todo">[kitöltendő]</mark>.|<b>Processor:</b> Netlify, Inc. (Netlify Forms), as above; mailing service: <mark class="todo">[kitöltendő]</mark>.'),
+    ]))
+if GA4:
+    sec('Látogatottságmérés (Google Analytics)|Besuchermessung (Google Analytics)|Visit measurement (Google Analytics)')
+    priv.append(('ul', [
+        S3('<b>Mikor:</b> csak akkor, ha a süti-ablakban az „Elfogadom” gombot választja. Addig a mérőkód be sem töltődik.|<b>Wann:</b> nur wenn Sie im Cookie-Fenster „Akzeptieren“ wählen. Bis dahin wird der Messcode gar nicht geladen.|<b>When:</b> only if you choose “Accept” in the cookie window. Until then the measuring code is not even loaded.'),
+        S3('<b>Adatok:</b> álnevesített azonosító, a megnézett oldalak, a látogatás ideje és hossza, az eszköz és a böngésző típusa, hozzávetőleges hely (ország, város). A Google Analytics az IP-címet nem tárolja.|<b>Daten:</b> pseudonyme Kennung, aufgerufene Seiten, Zeitpunkt und Dauer des Besuchs, Geräte- und Browsertyp, ungefährer Ort (Land, Stadt). Google Analytics speichert keine IP-Adressen.|<b>Data:</b> a pseudonymous identifier, pages viewed, time and length of the visit, device and browser type, approximate location (country, city). Google Analytics does not store IP addresses.'),
+        S3('<b>Cél és jogalap:</b> látni, hány látogató jön és mit keres, hogy jobbá tegyük az oldalt; az Ön hozzájárulása (GDPR 6. cikk (1) bekezdés a) pont), amelyet a lábléc „Sütibeállítások” gombjával bármikor visszavonhat.|<b>Zweck und Rechtsgrundlage:</b> zu sehen, wie viele Besucher kommen und was sie suchen, um die Seite zu verbessern; Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit über „Cookie-Einstellungen“ in der Fußzeile widerrufen können.|<b>Purpose and legal basis:</b> seeing how many visitors come and what they look for, to improve the site; your consent (Article 6(1)(a) GDPR), which you can withdraw at any time with “Cookie settings” in the footer.'),
+        S3('<b>Adatfeldolgozó:</b> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Írország. Az adatok az Egyesült Államokba kerülhetnek; a Google csatlakozott az EU–USA adatvédelmi keretrendszerhez.|<b>Auftragsverarbeiter:</b> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Daten können in die USA übermittelt werden; Google ist dem EU-US-Datenschutzrahmen beigetreten.|<b>Processor:</b> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Data may be transferred to the United States; Google participates in the EU–U.S. Data Privacy Framework.'),
+        S3('<b>Meddig:</b> 14 hónapig.|<b>Speicherdauer:</b> 14 Monate.|<b>How long:</b> 14 months.'),
+    ]))
+elif F.get('analitika'):
     sec('Látogatottságmérés|Besuchermessung|Visit measurement')
     priv.append(('p', ('<mark class="todo">[kitöltendő: melyik eszköz (pl. Plausible, Google Analytics), milyen adat, hozzájárulás-kérés módja]</mark>',) * 3))
 links = CFG.get('kulso_linkek') or []
@@ -179,7 +198,11 @@ priv += [
 ]
 
 # ---------------------------------------------------------------- sütik
-if F.get('analitika'):
+if GA4:
+    cook = [('p', S3('Saját sütit nem használunk. Ha a süti-ablakban az „Elfogadom” gombot választja, a Google Analytics sütiket helyez el (_ga, _ga_*, legfeljebb 14 hónapig), lásd fent. A „Csak a szükségesek” választásnál semmilyen mérőkód nem töltődik be. A döntését a böngészője megjegyzi (helyi tárhely), és a lábléc „Sütibeállítások” gombjával bármikor megváltoztathatja.'
+                     '|Eigene Cookies verwenden wir nicht. Wenn Sie im Cookie-Fenster „Akzeptieren“ wählen, setzt Google Analytics Cookies (_ga, _ga_*, höchstens 14 Monate), siehe oben. Bei „Nur notwendige“ wird kein Messcode geladen. Ihre Wahl merkt sich Ihr Browser (lokaler Speicher); Sie können sie jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern.'
+                     '|We set no cookies of our own. If you choose “Accept” in the cookie window, Google Analytics sets cookies (_ga, _ga_*, for up to 14 months), see above. With “Only necessary” no measuring code loads at all. Your browser remembers your choice (local storage), and you can change it at any time with “Cookie settings” in the footer.'))]
+elif F.get('analitika'):
     cook = [('p', ('<mark class="todo">[kitöltendő: analitika sütijei és a hozzájárulás-kérő ablak leírása]</mark>',) * 3)]
 else:
     cook = [('p', S3('A weboldal magától nem használ sütiket (cookie), és nem tölt be külső követő- vagy hirdetési kódot, ezért nincs süti-ablak sem. A betűtípusokat és minden más fájlt a saját tárhelyünkről töltjük be.'
@@ -192,15 +215,36 @@ else:
                              '|In Ihrem Browser speichern wir nur die gewählte Sprache (siehe oben). Sie ist für eine von Ihnen ausdrücklich gewünschte Funktion nötig und braucht daher keine Einwilligung (§ 155 Abs. 4 des ungarischen Gesetzes C von 2003 über die elektronische Kommunikation).'
                              '|We store only the language you chose in your browser (see above). It is needed for a function you explicitly asked for, so it needs no consent (section 155(4) of Hungarian Act C of 2003 on electronic communications).')))
 
+# ---------------------------------------------------------------- akadálymentességi nyilatkozat
+# Önkéntes nyilatkozat a WCAG 2.1 AA szerint; a minőségkapu minden pushnál méri (axe-core, billentyűzet, kontraszt, Lighthouse).
+akad = [
+    ('p', J(S3('Arra törekszünk, hogy a(z) |Wir möchten, dass die Website von |We want the website of '), (nev,) * 3,
+            S3(' weboldalát mindenki használni tudja, akkor is, ha képernyőolvasóval, csak billentyűzettel, nagyítással vagy csökkentett mozgással böngészik.| für alle nutzbar ist, auch mit Screenreader, nur mit der Tastatur, mit Vergrößerung oder mit reduzierter Bewegung.| to work for everyone, including people using a screen reader, only a keyboard, zoom or reduced motion.'))),
+    ('h3', S3('Megfelelőség|Vereinbarkeit|Compliance status')),
+    ('p', S3('Az oldal a WCAG 2.1 ajánlás AA szintje szerint készült. Minden változtatás után automatikusan ellenőrizzük: színkontraszt, képek szöveges leírása, címsorok sorrendje, űrlapcímkék, billentyűzetes kezelhetőség és látható fókusz, 320 px-es kijelzőtől 1920 px-ig, minden nyelven.'
+             '|Die Website wurde nach WCAG 2.1, Stufe AA, erstellt. Nach jeder Änderung prüfen wir automatisch: Farbkontrast, Textalternativen für Bilder, Reihenfolge der Überschriften, Formularbeschriftungen, Tastaturbedienung und sichtbaren Fokus, von 320 px bis 1920 px Breite, in allen Sprachen.'
+             '|The website was built to WCAG 2.1 level AA. After every change we check automatically: colour contrast, text alternatives for images, heading order, form labels, keyboard use and visible focus, from 320 px to 1920 px wide, in every language.')),
+    ('h3', S3('Ismert korlátok|Bekannte Einschränkungen|Known limitations')),
+    ('p', S3('A külső szolgáltatók tartalma (például a Google Térkép vagy beágyazott videó) nem a mi kezünkben van, ezért ott eltérés lehet. Ha bármi nehezen használható, írjon nekünk.'
+             '|Inhalte externer Anbieter (zum Beispiel Google Maps oder eingebettete Videos) liegen nicht in unserer Hand, dort kann es Abweichungen geben. Wenn etwas schwer zu bedienen ist, schreiben Sie uns.'
+             '|Content from outside providers (for example Google Maps or embedded videos) is not in our hands, so it may fall short. If anything is hard to use, please tell us.')),
+    ('h3', S3('Visszajelzés|Feedback|Feedback')),
+    ('p', J(S3('Ha akadályba ütközik, jelezze nekünk: |Wenn Sie auf eine Barriere stoßen, melden Sie sich: |If you run into a barrier, let us know: '),
+            J(own('email'), (f' · {tel_a}',) * 3 if tel else ('',) * 3),
+            S3('. Igyekszünk 5 munkanapon belül válaszolni, és a tartalmat más formában is elküldjük.|. Wir antworten möglichst innerhalb von 5 Werktagen und schicken Ihnen den Inhalt auch in anderer Form.|. We aim to reply within 5 working days and can send you the content in another format.'))),
+    ('p', J(S3('A nyilatkozat kelte: |Erstellt am: |Prepared on: '), tuple(CFG.get('hatalyos', ['', '', ''])), '.')),
+]
+
 LEGAL = [
     ('impresszum', S3('Impresszum|Impressum|Legal notice'), imp),
     ('adatkezeles', S3('Adatkezelési tájékoztató|Datenschutzerklärung|Privacy notice'), priv),
     ('sutik', S3('Sütik|Cookies|Cookies'), cook),
+    ('akadalymentesseg', S3('Akadálymentességi nyilatkozat|Erklärung zur Barrierefreiheit|Accessibility statement'), akad),
 ]
 PAGE = {
     'title': S3(f'Jogi tudnivalók · {nev}|Rechtliches · {nev}|Legal · {nev}'),
     'h1': S3('Jogi tudnivalók|Rechtliches|Legal'),
-    'lead': S3('Ki üzemelteti az oldalt, milyen adatot kezelünk, és mire használjuk.|Wer die Seite betreibt, welche Daten wir verarbeiten und wofür.|Who runs the site, what data we process and what for.'),
+    'lead': S3('Ki üzemelteti az oldalt, milyen adatot kezelünk, mire használjuk, és hogyan használható az oldal akadálymentesen.|Wer die Seite betreibt, welche Daten wir verarbeiten, wofür, und wie barrierefrei die Seite ist.|Who runs the site, what data we process and what for, and how accessible the site is.'),
     'back': S3('Vissza a főoldalra|Zurück zur Startseite|Back to the home page'),
 }
 
@@ -233,7 +277,7 @@ def build(indexed=False):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{PAGE["title"][0]}</title>
-<meta name="description" content="{nev}: impresszum, adatkezelési tájékoztató, sütik.">
+<meta name="description" content="{nev}: impresszum, adatkezelési tájékoztató, sütik, akadálymentességi nyilatkozat.">
 {robots}<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/kit.css">
 <style>

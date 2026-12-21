@@ -22,6 +22,7 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Minta Kávézó","url":"https://minta.netlify.app/","image":"https://minta.netlify.app/img/megosztas.jpg","address":{"@type":"PostalAddress","streetAddress":"Fő tér 1.","addressLocality":"Sopron","postalCode":"9400","addressCountry":"HU"},"telephone":"+3699000000","geo":{"@type":"GeoCoordinates","latitude":47.6849,"longitude":16.59},"priceRange":"$$","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday"],"opens":"12:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"12:00","closes":"00:00"},{"@type":"OpeningHoursSpecification","validFrom":"2026-12-24","validThrough":"2026-12-24","opens":"10:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","validFrom":"2026-12-25","validThrough":"2026-12-25","opens":"00:00","closes":"00:00"},{"@type":"OpeningHoursSpecification","validFrom":"2026-12-26","validThrough":"2026-12-26","opens":"00:00","closes":"00:00"}],"acceptsReservations":true,"hasMenu":"https://minta.netlify.app/#etlap"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Lehet kártyával fizetni?","acceptedAnswer":{"@type":"Answer","text":"MINTA: írd át a tulaj válaszára."}},{"@type":"Question","name":"Kell asztalt foglalni?","acceptedAnswer":{"@type":"Answer","text":"MINTA: írd át a tulaj válaszára."}}]}</script>
 <!-- /fej -->
 <!-- korai döntések villanás nélkül: nyelv és intro. A kulcsok a beallit.py-ból jönnek (rovid). -->
 <script>
@@ -80,6 +81,11 @@ if(I&&!s&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]nointro
     <ul class="kivetelek" data-kivetelek hidden></ul></div>
   </section>
 
+  <section class="szakasz" id="gyik">
+    <h2 class="bl" data-i18n="gyikH">Gyakori kérdések</h2>
+    <div class="gyik" data-gyik><!-- gyik --><details class="gyik__k"><summary>Lehet kártyával fizetni?</summary><p>MINTA: írd át a tulaj válaszára.</p></details><details class="gyik__k"><summary>Kell asztalt foglalni?</summary><p>MINTA: írd át a tulaj válaszára.</p></details><!-- /gyik --></div>
+  </section>
+
   <section class="szakasz" id="elerhetoseg">
     <h2 class="bl" data-i18n="elerH">Elérhetőség</h2>
     <p><span data-i18n="cimK">Cím</span>: 9400 Sopron, Fő tér 1.<br><span data-i18n="telK">Telefon</span>: <a href="tel:+3699000000">+36&nbsp;99&nbsp;000&nbsp;000</a><br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Minta%20K%C3%A1v%C3%A9z%C3%B3%2C%209400%20Sopron%2C%20F%C5%91%20t%C3%A9r%201." data-utvonal rel="noopener" data-i18n="utvonal">Útvonaltervezés</a></p>
@@ -92,7 +98,7 @@ if(I&&!s&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]nointro
 
 <footer class="labresz">
   <p>Minta Kávézó · 9400 Sopron, Fő tér 1.</p>
-  <p class="labresz__jogi"><a href="jogi.html#impresszum" data-i18n="ftImp">Impresszum</a> <a href="jogi.html#adatkezeles" data-i18n="ftPriv">Adatkezelés</a> <a href="jogi.html#sutik" data-i18n="ftCook">Sütik</a></p>
+  <p class="labresz__jogi"><a href="jogi.html#impresszum" data-i18n="ftImp">Impresszum</a> <a href="jogi.html#adatkezeles" data-i18n="ftPriv">Adatkezelés</a> <a href="jogi.html#sutik" data-i18n="ftCook">Sütik</a> <a href="jogi.html#akadalymentesseg" data-i18n="ftAkad">Akadálymentesség</a> <button type="button" class="labresz__suti" data-suti hidden data-i18n="ftSuti">Sütibeállítások</button></p>
   <p class="labresz__keszito"><!-- keszito --><!-- /keszito --></p>
 </footer>
 

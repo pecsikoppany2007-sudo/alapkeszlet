@@ -3,6 +3,7 @@
 //  0 konzolhiba / JS-hiba / hibás kérés · nincs vízszintes görgetés · a címek kiférnek · nincs hiányzó fordítás
 //  · nincs láthatatlan réteg a linkek fölött · minden képnek van alt-ja és betöltődik · a menülinkek célja létezik
 //  · élő nyelvváltás = friss betöltés · nincs külső kérés hozzájárulás nélkül · cím, leírás, megosztási kép, cégadatok (JSON-LD), 1 db h1
+//  · alapcsomag: llms.txt, akadálymentességi nyilatkozat + link, GYIK = FAQPage, süti-sáv és mérés csak hozzájárulás után, űrlap spamvédelme
 //  · képeken width/height, betűkön font-display · az intro lefut és eltűnik · csökkentett mozgásnál minden látszik · érintőn nincs egyedi kurzor
 // Figyelmeztet (nem buktat): [kitöltendő] jelölés maradt, noindex van az oldalon.
 import { chromium } from 'playwright';
@@ -41,11 +42,12 @@ function watch(page, where) {
   page.on('response', r => { if (r.url().startsWith(url) && r.status() >= 400) fail(where, `HTTP ${r.status()}: ${r.url().replace(url, '')}`); });
 }
 
-async function ctx(opts = {}, { lang, skipIntro = true } = {}) {
+async function ctx(opts = {}, { lang, skipIntro = true, suti = true } = {}) {
   const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
-  await c.addInitScript(([k, l, s]) => {
-    try { if (l) localStorage.setItem(k + '-lang', l); if (s) sessionStorage.setItem(k + '-intro', '1'); } catch (e) {}
-  }, [rovid, lang, skipIntro]);
+  // a süti-sávot a többi teszt előtt „Csak a szükségesek”-re zárjuk (különben eltakarja a láblécet); a sávot a checkAlap külön nézi
+  await c.addInitScript(([k, l, s, su]) => {
+    try { if (l) localStorage.setItem(k + '-lang', l); if (s) sessionStorage.setItem(k + '-intro', '1'); if (su && !localStorage.getItem(k + '-suti')) localStorage.setItem(k + '-suti', 'nem'); } catch (e) {}
+  }, [rovid, lang, skipIntro, suti]);
   return c;
 }
 
@@ -265,12 +267,58 @@ async function checkA11y(file, lang, w) {
   await c.close();
 }
 
+/* alapcsomag (2026-12-21, a soproni piac alapja): AI-keresők összefoglalója, akadálymentességi nyilatkozat, GYIK + FAQPage,
+   süti-sáv + mérés csak hozzájárulás után, allergének, űrlap spamvédelme, átirányítások */
+async function checkAlap() {
+  const where = 'alapcsomag', S = f => path.join(ROOT, 'site', f), read = f => fs.existsSync(S(f)) ? fs.readFileSync(S(f), 'utf8') : '';
+  const llms = read('llms.txt');
+  if (!llms.startsWith('# ' + cfg.nev)) fail(where, 'nincs vagy hibás site/llms.txt (AI-keresők összefoglalója): futtasd a beallit.py-t');
+  if (!/id="akadalymentesseg"/.test(read('jogi.html'))) fail(where, 'a jogi.html-ből hiányzik az akadálymentességi nyilatkozat: futtasd a beallit.py-t');
+  for (const f of PAGES.filter(f => f !== 'jogi.html')) {
+    const h = read(f);
+    if (!h.includes('jogi.html#akadalymentesseg')) fail(f, 'a láblécből hiányzik az akadálymentességi nyilatkozat linkje (jogi.html#akadalymentesseg)');
+    if (cfg.funkciok?.urlap || cfg.funkciok?.hirlevel) for (const fm of h.match(/<form[\s\S]*?<\/form>/g) || []) {
+      if (!/netlify-honeypot|data-netlify-recaptcha/.test(fm)) fail(f, 'űrlap spamvédelem nélkül (netlify-honeypot)');
+      if (!/type="checkbox"[^>]*required|required[^>]*type="checkbox"/.test(fm)) fail(f, 'űrlap hozzájárulás-jelölő nélkül (adatkezelési tájékoztató)');
+    }
+  }
+  const gy = (cfg.gyik || []).filter(q => q.k && q.v);
+  if (gy.length) {
+    const h = read('index.html');
+    if (!h.includes('"FAQPage"')) fail(where, 'van GYIK az oldal.json-ban, de nincs FAQPage a fejben (kell egy [data-gyik] blokk, aztán beallit.py)');
+    if ((h.match(/class="gyik__k"/g) || []).length !== gy.length) fail(where, 'a GYIK a HTML-ben nem egyezik az oldal.json-nal: futtasd a beallit.py-t');
+    if (JSON.stringify(gy).includes('MINTA')) warn(where, 'a GYIK-ban még MINTA válasz van');
+  } else warn(where, 'nincs GYIK (oldal.json "gyik"): a Google és az AI-keresők ebből idéznek a legszívesebben');
+  if (Object.keys(cfg.atiranyitasok || {}).length && !read('_redirects')) fail(where, 'van "atiranyitasok", de nincs site/_redirects: futtasd a beallit.py-t');
+  if (cfg.domain && !cfg.meres?.search_console) warn(where, 'élő domain, de nincs Search Console címke (meres.search_console); ha DNS-sel igazoltad, ez rendben van');
+  try {
+    const menu = JSON.parse(read('data/menu.json') || '{}');
+    const items = (menu.kategoriak || []).flatMap(k => k.tetelek || []);
+    if (items.length && /Restaurant|Cafe|Bar|Bakery|Winery|Food|Pub/.test(cfg.schema_tipus || '') && !items.some(t => (t.allergenek || []).length))
+      warn(where, 'az étlapon egyetlen tételnél sincs allergén ("allergenek": [1, 7]); vendéglátóhelyen kötelező tájékoztatni, az online étlapon a legtisztább');
+  } catch (e) { fail(where, 'hibás data/menu.json'); }
+  const ga4 = cfg.meres?.ga4;
+  if (ga4 && PAGES.includes('index.html')) {
+    // hozzájárulás előtt semmi (ezt a watch() minden futásnál bünteti); itt: látszik-e a sáv, és az „Elfogadom” után betölt-e a mérés
+    const c = await ctx({}, { lang: LANGS[0], suti: false }); const pg = await c.newPage();
+    let gtm = 0; await pg.route(/googletagmanager\.com/, r => { gtm++; r.abort(); });
+    await pg.goto(`${url}/index.html`, { waitUntil: 'load' }); await pg.waitForTimeout(500);
+    const st = await pg.evaluate(() => ({ bar: !!document.querySelector('.suti:not([hidden])'), btn: [...document.querySelectorAll('[data-suti]')].some(b => !b.hidden) }));
+    if (!st.bar) fail(where, 'GA4 be van állítva, de nem jelenik meg a süti-sáv');
+    if (!st.btn) fail(where, 'nincs látható „Sütibeállítások” gomb a láblécben ([data-suti])');
+    if (gtm) fail(where, 'a Google mérőkód hozzájárulás előtt betöltődött');
+    if (st.bar) { await pg.click('[data-suti-igen]'); await pg.waitForTimeout(400); if (!gtm) fail(where, 'az „Elfogadom” után sem töltődik be a mérés'); }
+    await c.close();
+  }
+}
+
 const t0 = Date.now();
 checkAssets();
 const safe = async (where, fn) => { try { await fn(); } catch (e) { fail(where, 'a teszt elakadt: ' + String(e.message).split('\n')[0].slice(0, 160)); } };
 for (const f of PAGES) for (const l of LANGS) for (const w of WIDTHS) await safe(`${f} ${l} ${w}px`, () => checkLayout(f, l, w));
 for (const f of PAGES) await safe(`${f} nyelvváltás`, () => checkLiveSwitch(f));
 if (PAGES.includes('index.html')) await safe('intro', checkIntro);
+await safe('alapcsomag', checkAlap);
 for (const f of PAGES) await safe(`${f} fej`, () => checkHead(f));
 for (const f of PAGES) for (const l of LANGS) for (const w of [1280, 375]) await safe(`${f} ${l} akadálymentesség`, () => checkA11y(f, l, w));
 for (const f of PAGES) { await safe(`${f} csökkentett mozgás`, () => checkReduced(f)); await safe(`${f} érintő`, () => checkTouch(f)); }

@@ -2,7 +2,7 @@
 #   python3 eszkozok/elesites.py pelda.hu            (megáll, ha az oldal.json üzemeltetői adata hiányos)
 #   python3 eszkozok/elesites.py pelda.hu --jogi-kesobb   (élesít, de a jogi.html noindex marad, amíg nincs meg minden adat)
 # Ezt csinálja: oldal.json domain, canonical + og:url minden oldalon, noindex le, _headers X-Robots-Tag le,
-# robots.txt + sitemap.xml, jogi.html újragenerálása. Végén kiírja, hol maradt még noindex vagy [kitöltendő].
+# robots.txt + sitemap.xml (+ llms.txt), jogi.html újragenerálása. Végén kiírja, hol maradt még noindex vagy [kitöltendő].
 import datetime
 import json
 import pathlib
@@ -47,7 +47,7 @@ h = SITE / '_headers'
 hs = re.sub(r'^\s*X-Robots-Tag: noindex, nofollow\n', '', h.read_text(), flags=re.M)
 h.write_text(hs)
 
-(SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {SITE_URL}/sitemap.xml\n')
+(SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /admin/\n\n# AI-keresők összefoglalója: {SITE_URL}/llms.txt\nSitemap: {SITE_URL}/sitemap.xml\n')
 day = datetime.date.today().isoformat()
 names = [''] + sorted(p.name for p in pages if p.name != 'index.html') + ([] if missing else ['jogi.html'])
 urls = ''.join(f'  <url><loc>{SITE_URL}/{n}</loc><lastmod>{day}</lastmod></url>\n' for n in names)
@@ -56,4 +56,6 @@ urls = ''.join(f'  <url><loc>{SITE_URL}/{n}</loc><lastmod>{day}</lastmod></url>\
 left = [str(p.relative_to(SITE)) for p in SITE.rglob('*.html') if 'noindex' in p.read_text() and p.name != '404.html' and 'admin' not in p.parts]
 todo = [str(p.relative_to(SITE)) for p in SITE.rglob('*.html') if 'kitöltendő' in p.read_text()]
 print('élesítve:', SITE_URL, '| még noindex:', left or 'semmi', '| kitöltendő:', todo or 'semmi')
-print('Netlify: a domaint a Netlify felületén kell hozzáadni (Domain management), a DNS-t a domain szolgáltatójánál.')
+print('Netlify: a domaint a Netlify felületén kell hozzáadni (Domain management, a www-t is), a DNS-t a domain szolgáltatójánál.')
+print('Ha a domain már a Netlifyra mutat: python3 eszkozok/domain_ellenorzes.py ' + DOMAIN + '  (élő oldal, SSL, átirányítások, SPF/DKIM/DMARC)')
+print('Utána: docs/atadasi-lista.md (Search Console, Google Cégprofil, űrlap-értesítés, figyelő, vélemények).')
