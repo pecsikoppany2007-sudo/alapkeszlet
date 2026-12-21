@@ -62,5 +62,31 @@ window.OLDAL = {
   ]
  },
  "tablazat_csv": "",
+ "gyik": [
+  {
+   "k": [
+    "Lehet kártyával fizetni?",
+    "Kann man mit Karte zahlen?",
+    "Can I pay by card?"
+   ],
+   "v": [
+    "MINTA: írd át a tulaj válaszára.",
+    "MUSTER: durch die Antwort des Inhabers ersetzen.",
+    "SAMPLE: replace with the owner’s answer."
+   ]
+  },
+  {
+   "k": [
+    "Kell asztalt foglalni?",
+    "Muss man einen Tisch reservieren?",
+    "Do I need to book a table?"
+   ],
+   "v": [
+    "MINTA: írd át a tulaj válaszára.",
+    "MUSTER: durch die Antwort des Inhabers ersetzen.",
+    "SAMPLE: replace with the owner’s answer."
+   ]
+  }
+ ],
  "rovid": "minta"
 };

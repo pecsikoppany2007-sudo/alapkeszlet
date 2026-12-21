@@ -41,7 +41,8 @@
     "google_tablazat_menu": false,
     "decap_cms": false,
     "analitika": false,
-    "beagyazas_kattintasra": false
+    "beagyazas_kattintasra": false,
+    "hirlevel": false
   },
   "kulso_linkek": [
     "Google Térkép",
@@ -127,5 +128,45 @@
     ],
     "url": ""
   },
-  "_keszito_megjegyzes": "lábléc-hivatkozás a stúdióra; üres url = nem jelenik meg"
+  "_keszito_megjegyzes": "lábléc-hivatkozás a stúdióra; üres url = nem jelenik meg",
+  "leiras": [
+    "Kávézó Sopronban, a Fő téren: kávé, sütemény, reggeli.",
+    "Café in Sopron am Fő tér: Kaffee, Kuchen, Frühstück.",
+    "A café in Sopron on Fő tér: coffee, cakes, breakfast."
+  ],
+  "_leiras_megjegyzes": "Egy mondat a helyről, tények, jelző nélkül. Ebből lesz az llms.txt (AI-keresők: ChatGPT, Gemini, Perplexity) összefoglalója.",
+  "gyik": [
+    {
+      "k": [
+        "Lehet kártyával fizetni?",
+        "Kann man mit Karte zahlen?",
+        "Can I pay by card?"
+      ],
+      "v": [
+        "MINTA: írd át a tulaj válaszára.",
+        "MUSTER: durch die Antwort des Inhabers ersetzen.",
+        "SAMPLE: replace with the owner’s answer."
+      ]
+    },
+    {
+      "k": [
+        "Kell asztalt foglalni?",
+        "Muss man einen Tisch reservieren?",
+        "Do I need to book a table?"
+      ],
+      "v": [
+        "MINTA: írd át a tulaj válaszára.",
+        "MUSTER: durch die Antwort des Inhabers ersetzen.",
+        "SAMPLE: replace with the owner’s answer."
+      ]
+    }
+  ],
+  "_gyik_megjegyzes": "Gyakori kérdések: a vendégek valódi kérdései (fizetés, parkolás, kutya, foglalás, glutén), CSAK a tulaj által megerősített válasz. Megjelenik a [data-gyik] helyen, a Google (FAQPage) és az AI-keresők (llms.txt) is ebből idéznek. Üres lista = nincs GYIK.",
+  "meres": {
+    "ga4": "",
+    "search_console": ""
+  },
+  "_meres_megjegyzes": "ga4: G-XXXXXXX azonosító (Google Analytics 4). Ha kitöltöd, a süti-sáv magától bekapcsol, és a mérés CSAK az 'Elfogadom' után töltődik be (Consent Mode v2, alap mód). search_console: a Google Search Console HTML-címke content értéke (vagy hagyd üresen, ha DNS-sel igazoltad).",
+  "atiranyitasok": {},
+  "_atiranyitasok_megjegyzes": "régi oldal címei -> új hely, 301-es átirányítás (site/_redirects), hogy a Google-helyezés megmaradjon. Pl. \"/etlap.php\": \"/#etlap\""
 }

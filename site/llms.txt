@@ -1,0 +1,40 @@
+# Minta Kávézó
+
+> Kávézó Sopronban, a Fő téren: kávé, sütemény, reggeli.
+
+> (de) Café in Sopron am Fő tér: Kaffee, Kuchen, Frühstück.
+> (en) A café in Sopron on Fő tér: coffee, cakes, breakfast.
+
+## Alapadatok
+- Cím: 9400 Sopron, Fő tér 1.
+- Telefon: +36 99 000 000
+- Weboldal: https://minta.netlify.app/
+- Nyelvek: hu, de, en
+
+## Nyitvatartás
+- hétfő: 12:00–22:00
+- kedd: 12:00–22:00
+- szerda: 12:00–22:00
+- csütörtök: 12:00–22:00
+- péntek: 12:00–24:00
+- szombat: 12:00–24:00
+- vasárnap: zárva
+- 2026-12-24: 10:00–14:00
+- 2026-12-25: zárva
+- 2026-12-26: zárva
+
+## Étlap
+- Kávé: Espresso (690 Ft), Cappuccino (990 Ft)
+- Sütemény: Minta torta (1290 Ft)
+
+## Gyakori kérdések
+### Lehet kártyával fizetni?
+MINTA: írd át a tulaj válaszára.
+
+### Kell asztalt foglalni?
+MINTA: írd át a tulaj válaszára.
+
+
+## Oldalak
+- [index.html](https://minta.netlify.app/)
+- [jogi.html](https://minta.netlify.app/jogi.html)

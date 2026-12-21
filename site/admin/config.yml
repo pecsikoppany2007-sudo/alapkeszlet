@@ -29,3 +29,4 @@ collections:
                   - { name: nev, label: "Név (HU, DE, EN)", widget: list, field: { name: n, label: Név, widget: string } }
                   - { name: leiras, label: "Leírás (HU, DE, EN)", widget: list, required: false, field: { name: l, label: Leírás, widget: string } }
                   - { name: ar, label: "Ár (Ft, csak szám)", widget: string }
+                  - { name: allergenek, label: "Allergének (1 glutén, 2 rákfélék, 3 tojás, 4 hal, 5 földimogyoró, 6 szója, 7 tej, 8 diófélék, 9 zeller, 10 mustár, 11 szezám, 12 szulfit, 13 csillagfürt, 14 puhatestűek)", widget: select, multiple: true, required: false, options: [1,2,3,4,5,6,7,8,9,10,11,12,13,14] }

@@ -15,6 +15,19 @@
   <p data-urlap-uzenet hidden tabindex="-1" role="status"></p>
 </form>
 
+<!-- 1b) Hírlevél-feliratkozás (Netlify Forms). funkciok.hirlevel: true  → a jogi oldal magától kiegészül.
+     Kettős megerősítés (double opt-in) és leiratkozás: a listát a Netlify → Forms alól CSV-ben töltsd át a küldőbe (pl. MailerLite, Brevo),
+     a küldő nevét írd be a jogi oldal [kitöltendő] helyére. Csak e-mail kell, a név nem kötelező. -->
+<form name="hirlevel" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="urlap urlap--hirlevel">
+  <input type="hidden" name="form-name" value="hirlevel">
+  <p hidden><label>Ne töltse ki: <input name="bot-field"></label></p>
+  <p><label for="h-email" data-i18n="hirEmail">E-mail cím</label><input id="h-email" name="email" type="email" autocomplete="email" required></p>
+  <p><label><input type="checkbox" name="hozzajarulas" required>
+    <span data-i18n="hirHozza">Kérem a hírlevelet. Bármikor leiratkozhatok; részletek az <a href="jogi.html#adatkezeles">adatkezelési tájékoztatóban</a>.</span></label></p>
+  <button type="submit" data-i18n="hirKuld">Feliratkozom</button>
+  <p data-urlap-uzenet hidden tabindex="-1" role="status"></p>
+</form>
+
 <!-- 2) Térkép kattintásra. funkciok.terkep_kattintasra: true -->
 <!-- kész példa: site/index.html, #elerhetoseg; a szövegek: terkepP, terkepGo -->
 
@@ -29,8 +42,10 @@
   urlapNev: 'Name', urlapEmail: 'E-Mail', urlapUzenet: 'Nachricht', urlapKuld: 'Senden',
   urlapHozza: 'Ich habe die <a href="jogi.html#adatkezeles">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Daten für die Antwort einverstanden.',
   videoSzoveg: 'Das Video lädt erst nach dem Klick von YouTube.', videoGomb: 'Video abspielen',
+  hirEmail: 'E-Mail-Adresse', hirKuld: 'Anmelden', hirHozza: 'Ich möchte den Newsletter. Abmeldung jederzeit möglich; mehr in der <a href="jogi.html#adatkezeles">Datenschutzerklärung</a>.',
   ---
   urlapNev: 'Name', urlapEmail: 'Email', urlapUzenet: 'Message', urlapKuld: 'Send',
   urlapHozza: 'I have read the <a href="jogi.html#adatkezeles">privacy notice</a> and agree that my data is used to reply.',
   videoSzoveg: 'The video loads from YouTube only after you click.', videoGomb: 'Play video',
+  hirEmail: 'Email address', hirKuld: 'Subscribe', hirHozza: 'Send me the newsletter. I can unsubscribe at any time; details in the <a href="jogi.html#adatkezeles">privacy notice</a>.',
 -->
