@@ -60,7 +60,7 @@ def cert_days(host):
         ctx = ssl.create_default_context()
         with socket.create_connection((host, 443), timeout=10) as s, ctx.wrap_socket(s, server_hostname=host) as t:
             exp = datetime.datetime.strptime(t.getpeercert()['notAfter'], '%b %d %H:%M:%S %Y %Z')
-            return (exp - datetime.datetime.utcnow()).days
+            return (exp - datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)).days
     except (OSError, ssl.SSLError, KeyError, ValueError):
         return None
 
@@ -105,18 +105,27 @@ if not FIGYELO:
         dkim = [s for s in ('google', 'default', 'selector1', 'selector2', 'k1', 'mail', 'dkim', 's1', 's2', 'mxvault')
                 if any('p=' in t for t in (dns(f'{s}._domainkey.{D}', 'TXT') or []))]
         if not mx:
-            r('FIGYELJ', 'nincs MX rekord: a domainre nem érkezik levél (ha a cég e-mailje máshol van, ez rendben lehet)')
+            # a domainről nem megy levél (pl. gmail-es cím): ilyenkor a hamisítás ellen "senki nem küldhet" SPF + szigorú DMARC kell
+            r('OK', 'nincs MX: a domainre nem érkezik levél (a cég e-mailje máshol van)')
+            if spf and spf[0].replace(' ', '').lower() == 'v=spf1-all':
+                r('OK', 'SPF: v=spf1 -all (a domain nevében senki nem küldhet levelet)')
+            else:
+                r('FIGYELJ', 'levél nélküli domain: a hamisítás ellen tedd be a DNS-be: TXT @ "v=spf1 -all"' + (f' (most: {spf[0][:60]})' if spf else ''))
+            if not (dmarc and 'p=reject' in dmarc[0].lower()):
+                r('FIGYELJ', 'levél nélküli domain: TXT _dmarc "v=DMARC1; p=reject;" (ne lehessen a domain nevében csaló levelet küldeni)')
+            else:
+                r('OK', 'DMARC: ' + dmarc[0][:90])
         else:
             r('OK', 'MX: ' + ', '.join(m.split()[-1] for m in mx[:3]))
-        if len(spf) == 1:
-            r('OK', 'SPF: ' + spf[0][:90])
-        else:
-            r('HIBA', f'{len(spf)} db SPF rekord (pontosan 1 kell): a levelek spambe mehetnek. A tárhely/levelező súgója megadja a pontos sort.')
-        if dmarc:
-            r('OK' if 'p=none' not in dmarc[0].lower() else 'FIGYELJ', 'DMARC: ' + dmarc[0][:90] + ('' if 'p=none' not in dmarc[0].lower() else ' (p=none csak figyel; ha minden levél átmegy, szigoríts p=quarantine-re)'))
-        else:
-            r('HIBA', 'nincs DMARC rekord (_dmarc TXT). Kezdőnek: v=DMARC1; p=none; rua=mailto:<cég e-mail>')
-        r('OK' if dkim else 'FIGYELJ', 'DKIM: ' + (', '.join(dkim) if dkim else 'gyakori szelektoron nem találtam; a levelező felületén kapcsold be, és ellenőrizd egy próbalevéllel (mail-tester.com)'))
+            if len(spf) == 1:
+                r('OK', 'SPF: ' + spf[0][:90])
+            else:
+                r('HIBA', f'{len(spf)} db SPF rekord (pontosan 1 kell): a levelek spambe mehetnek. A tárhely/levelező súgója megadja a pontos sort.')
+            if dmarc:
+                r('OK' if 'p=none' not in dmarc[0].lower() else 'FIGYELJ', 'DMARC: ' + dmarc[0][:90] + ('' if 'p=none' not in dmarc[0].lower() else ' (p=none csak figyel; ha minden levél átmegy, szigoríts p=quarantine-re)'))
+            else:
+                r('HIBA', 'nincs DMARC rekord (_dmarc TXT). Kezdőnek: v=DMARC1; p=none; rua=mailto:<cég e-mail>')
+            r('OK' if dkim else 'FIGYELJ', 'DKIM: ' + (', '.join(dkim) if dkim else 'gyakori szelektoron nem találtam; a levelező felületén kapcsold be, és ellenőrizd egy próbalevéllel (mail-tester.com)'))
 
 for lv, msg in res:
     print(f'{lv:7} {msg}')
